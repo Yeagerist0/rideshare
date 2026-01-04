@@ -25,13 +25,17 @@ public class AuthService {
     private JwtUtil jwtUtil;
 
     public void register(RegisterRequest request) {
+        String role = request.getRole();
+        if (!"ROLE_USER".equals(role) && !"ROLE_DRIVER".equals(role)) {
+            throw new BadRequestException("Role must be ROLE_USER or ROLE_DRIVER");
+        }
         if (userRepository.findByUsername(request.getUsername()).isPresent()) {
             throw new BadRequestException("Username already taken");
         }
         User user = User.builder()
                 .username(request.getUsername())
                 .password(passwordEncoder.encode(request.getPassword()))
-                .role(request.getRole())
+                .role(role)
                 .build();
         userRepository.save(user);
     }
