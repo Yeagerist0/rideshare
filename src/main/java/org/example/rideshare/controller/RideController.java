@@ -47,7 +47,7 @@ public class RideController {
 
     @PostMapping("/rides/{rideId}/complete")
     public ResponseEntity<Ride> completeRide(@PathVariable String rideId) {
-        Ride ride = rideService.completeRide(rideId);
+        Ride ride = rideService.completeRide(rideId, getUsername());
         return ResponseEntity.ok(ride);
     }
 }

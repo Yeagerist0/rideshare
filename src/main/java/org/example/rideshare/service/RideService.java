@@ -30,11 +30,19 @@ public class RideService {
         if (!"ROLE_USER".equals(user.getRole())) {
             throw new BadRequestException("Only users can request rides");
         }
+        String pickup = request.getPickupLocation() == null ? "" : request.getPickupLocation().trim();
+        String drop = request.getDropLocation() == null ? "" : request.getDropLocation().trim();
+        if (pickup.isEmpty() || drop.isEmpty()) {
+            throw new BadRequestException("Pickup and drop locations are required");
+        }
+        if (pickup.equalsIgnoreCase(drop)) {
+            throw new BadRequestException("Pickup and drop locations must differ");
+        }
         Ride ride = Ride.builder()
                 .userId(user.getId())
                 .driverId(null)
-                .pickupLocation(request.getPickupLocation())
-                .dropLocation(request.getDropLocation())
+                .pickupLocation(pickup)
+                .dropLocation(drop)
                 .status("REQUESTED")
                 .createdAt(new Date())
                 .build();
@@ -60,14 +68,23 @@ public class RideService {
         if (!"REQUESTED".equals(ride.getStatus())) {
             throw new BadRequestException("Ride is not in REQUESTED status");
         }
+        if (driver.getId().equals(ride.getUserId())) {
+            throw new BadRequestException("Driver cannot accept their own ride");
+        }
         ride.setDriverId(driver.getId());
         ride.setStatus("ACCEPTED");
         return rideRepository.save(ride);
     }
 
-    public Ride completeRide(String rideId) {
+    public Ride completeRide(String rideId, String username) {
+        User caller = getUserByUsername(username);
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new NotFoundException("Ride not found"));
+        boolean isRider = caller.getId().equals(ride.getUserId());
+        boolean isDriver = caller.getId().equals(ride.getDriverId());
+        if (!isRider && !isDriver) {
+            throw new BadRequestException("Only ride participants can complete this ride");
+        }
         if (!"ACCEPTED".equals(ride.getStatus())) {
             throw new BadRequestException("Ride is not in ACCEPTED status");
         }
