@@ -9,42 +9,38 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<?> handleValidation(MethodArgumentNotValidException ex) {
+    private ResponseEntity<Map<String, Object>> buildError(HttpStatus status, String code, String message) {
         Map<String, Object> error = new HashMap<>();
-        error.put("error", "VALIDATION_ERROR");
-        error.put("message", ex.getBindingResult().getFieldError().getDefaultMessage());
+        error.put("error", code);
+        error.put("message", message);
         error.put("timestamp", Instant.now().toString());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+        return ResponseEntity.status(status).body(error);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException ex) {
+        String message = Optional.ofNullable(ex.getBindingResult().getFieldError())
+                .map(fe -> fe.getDefaultMessage())
+                .orElse("Validation failed");
+        return buildError(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR", message);
     }
 
     @ExceptionHandler(NotFoundException.class)
-    public ResponseEntity<?> handleNotFound(NotFoundException ex) {
-        Map<String, Object> error = new HashMap<>();
-        error.put("error", "NOT_FOUND");
-        error.put("message", ex.getMessage());
-        error.put("timestamp", Instant.now().toString());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(error);
+    public ResponseEntity<Map<String, Object>> handleNotFound(NotFoundException ex) {
+        return buildError(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage());
     }
 
     @ExceptionHandler(BadRequestException.class)
-    public ResponseEntity<?> handleBadRequest(BadRequestException ex) {
-        Map<String, Object> error = new HashMap<>();
-        error.put("error", "BAD_REQUEST");
-        error.put("message", ex.getMessage());
-        error.put("timestamp", Instant.now().toString());
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(error);
+    public ResponseEntity<Map<String, Object>> handleBadRequest(BadRequestException ex) {
+        return buildError(HttpStatus.BAD_REQUEST, "BAD_REQUEST", ex.getMessage());
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<?> handleGeneric(Exception ex) {
-        Map<String, Object> error = new HashMap<>();
-        error.put("error", "INTERNAL_ERROR");
-        error.put("message", ex.getMessage());
-        error.put("timestamp", Instant.now().toString());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(error);
+    public ResponseEntity<Map<String, Object>> handleGeneric(Exception ex) {
+        return buildError(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "An unexpected error occurred");
     }
 }
