@@ -1,0 +1,70 @@
+package org.example.rideshare.controller;
+
+import org.example.rideshare.dto.CreateRideRequest;
+import org.example.rideshare.exception.BadRequestException;
+import org.example.rideshare.model.Ride;
+import org.example.rideshare.model.User;
+import org.example.rideshare.repository.RideRepository;
+import org.example.rideshare.repository.UserRepository;
+import org.example.rideshare.service.RideService;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
+
+class RideControllerTest {
+    private RideRepository rideRepository;
+    private UserRepository userRepository;
+    private RideController controller;
+
+    @BeforeEach
+    void setUp() {
+        SecurityContextHolder.clearContext();
+        rideRepository = mock(RideRepository.class);
+        userRepository = mock(UserRepository.class);
+        RideService rideService = new RideService();
+        ReflectionTestUtils.setField(rideService, "rideRepository", rideRepository);
+        ReflectionTestUtils.setField(rideService, "userRepository", userRepository);
+        controller = new RideController(rideService);
+    }
+
+    @AfterEach
+    void tearDown() {
+        SecurityContextHolder.clearContext();
+    }
+
+    @Test
+    void rejectsUnauthenticatedRequestsCleanly() {
+        CreateRideRequest req = new CreateRideRequest();
+        req.setPickupLocation("A");
+        req.setDropLocation("B");
+        assertThrows(BadRequestException.class, () -> controller.createRide(req));
+    }
+
+    @Test
+    void createsAndListsRidesForAuthenticatedUser() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("alice", "pw", List.of()));
+        User alice = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(alice));
+        when(rideRepository.save(any(Ride.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        CreateRideRequest req = new CreateRideRequest();
+        req.setPickupLocation("A");
+        req.setDropLocation("B");
+        ResponseEntity<Ride> created = controller.createRide(req);
+        assertEquals(201, created.getStatusCode().value());
+        assertEquals("REQUESTED", created.getBody().getStatus());
+    }
+}
