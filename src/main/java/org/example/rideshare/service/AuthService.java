@@ -25,15 +25,25 @@ public class AuthService {
     private JwtUtil jwtUtil;
 
     public void register(RegisterRequest request) {
+        if (request == null || request.getUsername() == null || request.getPassword() == null) {
+            throw new BadRequestException("Username and password are required");
+        }
+        String username = request.getUsername().trim();
+        if (username.length() < 3) {
+            throw new BadRequestException("Username must be at least 3 characters");
+        }
+        if (request.getPassword().isBlank() || request.getPassword().length() < 6) {
+            throw new BadRequestException("Password must be at least 6 characters");
+        }
         String role = request.getRole();
         if (!"ROLE_USER".equals(role) && !"ROLE_DRIVER".equals(role)) {
             throw new BadRequestException("Role must be ROLE_USER or ROLE_DRIVER");
         }
-        if (userRepository.findByUsername(request.getUsername()).isPresent()) {
+        if (userRepository.findByUsername(username).isPresent()) {
             throw new BadRequestException("Username already taken");
         }
         User user = User.builder()
-                .username(request.getUsername())
+                .username(username)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .role(role)
                 .build();
@@ -41,13 +51,17 @@ public class AuthService {
     }
 
     public String login(LoginRequest request) {
+        if (request == null || request.getUsername() == null || request.getPassword() == null) {
+            throw new BadRequestException("Invalid credentials");
+        }
+        String username = request.getUsername().trim();
         try {
             Authentication auth = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword()));
+                    new UsernamePasswordAuthenticationToken(username, request.getPassword()));
         } catch (Exception e) {
             throw new BadRequestException("Invalid credentials");
         }
-        User user = userRepository.findByUsername(request.getUsername())
+        User user = userRepository.findByUsername(username)
                 .orElseThrow(() -> new BadRequestException("Invalid credentials"));
         return jwtUtil.generateToken(user.getUsername(), user.getRole());
     }

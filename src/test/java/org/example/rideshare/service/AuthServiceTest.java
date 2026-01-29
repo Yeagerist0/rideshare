@@ -46,12 +46,23 @@ class AuthServiceTest {
     @Test
     void savesValidUserRole() {
         RegisterRequest req = new RegisterRequest();
-        req.setUsername("alice");
+        req.setUsername("  alice ");
         req.setPassword("secret123");
         req.setRole("ROLE_USER");
         when(userRepository.findByUsername("alice")).thenReturn(Optional.empty());
 
         authService.register(req);
-        verify(userRepository).save(any(User.class));
+        verify(userRepository).save(argThat(u -> "alice".equals(u.getUsername())));
+    }
+
+    @Test
+    void rejectsShortPasswordsOnRegister() {
+        RegisterRequest req = new RegisterRequest();
+        req.setUsername("bob");
+        req.setPassword("12345");
+        req.setRole("ROLE_USER");
+
+        assertThrows(BadRequestException.class, () -> authService.register(req));
+        verify(userRepository, never()).save(any());
     }
 }
