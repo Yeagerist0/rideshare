@@ -91,4 +91,18 @@ public class RideService {
         ride.setStatus("COMPLETED");
         return rideRepository.save(ride);
     }
+
+    public Ride cancelRide(String rideId, String username) {
+        User caller = getUserByUsername(username);
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        if (!caller.getId().equals(ride.getUserId())) {
+            throw new BadRequestException("Only the requesting rider can cancel this ride");
+        }
+        if (!"REQUESTED".equals(ride.getStatus())) {
+            throw new BadRequestException("Only REQUESTED rides can be cancelled");
+        }
+        ride.setStatus("CANCELLED");
+        return rideRepository.save(ride);
+    }
 }

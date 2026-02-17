@@ -60,4 +60,24 @@ class RideServiceTest {
         Ride completed = rideService.completeRide("r1", "alice");
         assertEquals("COMPLETED", completed.getStatus());
     }
+
+    @Test
+    void allowsOnlyRiderToCancelRequestedRide() {
+        User rider = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        User other = User.builder().id("u2").username("bob").role("ROLE_USER").build();
+        Ride requested = Ride.builder().id("r2").userId("u1").status("REQUESTED").build();
+        Ride accepted = Ride.builder().id("r3").userId("u1").status("ACCEPTED").build();
+
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(rider));
+        when(userRepository.findByUsername("bob")).thenReturn(Optional.of(other));
+        when(rideRepository.findById("r2")).thenReturn(Optional.of(requested));
+        when(rideRepository.findById("r3")).thenReturn(Optional.of(accepted));
+        when(rideRepository.save(any(Ride.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        assertThrows(BadRequestException.class, () -> rideService.cancelRide("r2", "bob"));
+        assertThrows(BadRequestException.class, () -> rideService.cancelRide("r3", "alice"));
+
+        Ride cancelled = rideService.cancelRide("r2", "alice");
+        assertEquals("CANCELLED", cancelled.getStatus());
+    }
 }
