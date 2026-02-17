@@ -62,4 +62,10 @@ public class RideController {
         Ride ride = rideService.completeRide(rideId, getUsername());
         return ResponseEntity.ok(ride);
     }
+
+    @PostMapping("/rides/{rideId}/cancel")
+    public ResponseEntity<Ride> cancelRide(@PathVariable String rideId) {
+        Ride ride = rideService.cancelRide(rideId, getUsername());
+        return ResponseEntity.ok(ride);
+    }
 }

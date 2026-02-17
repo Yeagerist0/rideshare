@@ -66,5 +66,11 @@ class RideControllerTest {
         ResponseEntity<Ride> created = controller.createRide(req);
         assertEquals(201, created.getStatusCode().value());
         assertEquals("REQUESTED", created.getBody().getStatus());
+
+        Ride requested = Ride.builder().id("r9").userId("u1").status("REQUESTED").build();
+        when(rideRepository.findById("r9")).thenReturn(Optional.of(requested));
+        ResponseEntity<Ride> cancelled = controller.cancelRide("r9");
+        assertEquals(200, cancelled.getStatusCode().value());
+        assertEquals("CANCELLED", cancelled.getBody().getStatus());
     }
 }
