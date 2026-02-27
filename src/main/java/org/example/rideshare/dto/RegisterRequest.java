@@ -3,21 +3,17 @@ package org.example.rideshare.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
-import lombok.Getter;
-import lombok.Setter;
 
-@Getter
-@Setter
 @Data
 public class RegisterRequest {
-    @NotBlank
-    @Size(min = 3)
+    @NotBlank(message = "Username is required")
+    @Size(min = 3, max = 64)
     private String username;
 
-    @NotBlank
-    @Size(min = 4)
+    @NotBlank(message = "Password is required")
+    @Size(min = 6, max = 128)
     private String password;
 
-    @NotBlank
+    @NotBlank(message = "Role is required")
     private String role;
 }
