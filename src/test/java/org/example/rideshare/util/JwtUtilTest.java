@@ -38,5 +38,8 @@ class JwtUtilTest {
         ReflectionTestUtils.setField(jwtUtil, "jwtExpiration", -1_000L);
         String expired = jwtUtil.generateToken("alice", "ROLE_USER");
         assertFalse(jwtUtil.isTokenValid(expired, user));
+        assertFalse(jwtUtil.isTokenValid("", user));
+        assertFalse(jwtUtil.isTokenValid(null, user));
+        assertFalse(jwtUtil.isTokenValid(expired, null));
     }
 }
