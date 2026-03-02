@@ -13,4 +13,5 @@ public class CreateRideRequest {
     @NotBlank(message = "Drop is required")
     @Size(max = 200, message = "Drop location too long")
     private String dropLocation;
+    private Double distanceKm;
 }
