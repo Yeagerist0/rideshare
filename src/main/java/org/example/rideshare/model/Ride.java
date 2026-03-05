@@ -18,5 +18,7 @@ public class Ride {
     private String pickupLocation;
     private String dropLocation;
     private String status; // REQUESTED, ACCEPTED, COMPLETED
+    private Double distanceKm;
+    private Double fareAmount;
     private Date createdAt;
 }
