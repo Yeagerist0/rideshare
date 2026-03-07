@@ -23,4 +23,11 @@ public class FareEstimatorService {
         double raw = Math.max(MIN_FARE, (BASE_FARE + distanceKm * PER_KM_RATE) * surgeMultiplier);
         return Math.round(raw * 100.0) / 100.0;
     }
+
+    public double estimateCancellationFee(double fareAmount, String status) {
+        if (!"ACCEPTED".equals(status)) {
+            return 0.0;
+        }
+        return Math.round(Math.min(50.0, Math.max(15.0, fareAmount * 0.2)) * 100.0) / 100.0;
+    }
 }
