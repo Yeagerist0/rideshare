@@ -19,6 +19,7 @@ public class RideService {
     private RideRepository rideRepository;
     @Autowired
     private UserRepository userRepository;
+    private final FareEstimatorService fareEstimator = new FareEstimatorService();
 
     private User getUserByUsername(String username) {
         return userRepository.findByUsername(username)
@@ -38,11 +39,15 @@ public class RideService {
         if (pickup.equalsIgnoreCase(drop)) {
             throw new BadRequestException("Pickup and drop locations must differ");
         }
+        Double dist = request.getDistanceKm();
+        Double fare = dist != null ? fareEstimator.estimateFare(dist) : null;
         Ride ride = Ride.builder()
                 .userId(user.getId())
                 .driverId(null)
                 .pickupLocation(pickup)
                 .dropLocation(drop)
+                .distanceKm(dist)
+                .fareAmount(fare)
                 .status("REQUESTED")
                 .createdAt(new Date())
                 .build();
