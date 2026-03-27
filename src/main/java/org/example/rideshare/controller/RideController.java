@@ -33,6 +33,14 @@ public class RideController {
         return auth.getName();
     }
 
+    @GetMapping("/rides/estimate")
+    public ResponseEntity<java.util.Map<String, Object>> estimateFare(
+            @RequestParam double distanceKm,
+            @RequestParam(defaultValue = "1.0") double surge) {
+        double fare = new org.example.rideshare.service.FareEstimatorService().estimateFare(distanceKm, surge);
+        return ResponseEntity.ok(java.util.Map.of("distanceKm", distanceKm, "surge", surge, "estimatedFare", fare));
+    }
+
     @PostMapping("/rides")
     public ResponseEntity<Ride> createRide(@Valid @RequestBody CreateRideRequest request) {
         Ride ride = rideService.createRide(request, getUsername());
