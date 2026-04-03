@@ -80,4 +80,17 @@ class RideServiceTest {
         Ride cancelled = rideService.cancelRide("r2", "alice");
         assertEquals("CANCELLED", cancelled.getStatus());
     }
+
+    @Test
+    void calculatesFareWhenDistanceKmProvided() {
+        User rider = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(rider));
+        when(rideRepository.save(any(Ride.class))).thenAnswer(inv -> inv.getArgument(0));
+        CreateRideRequest req = new CreateRideRequest();
+        req.setPickupLocation("A");
+        req.setDropLocation("B");
+        req.setDistanceKm(10.0);
+        Ride created = rideService.createRide(req, "alice");
+        assertEquals(150.0, created.getFareAmount());
+    }
 }
