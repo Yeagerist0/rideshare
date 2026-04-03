@@ -27,5 +27,7 @@ class FareEstimatorServiceTest {
     void calculatesCancellationFeeByStatus() {
         assertEquals(0.0, estimator.estimateCancellationFee(200.0, "REQUESTED"));
         assertEquals(40.0, estimator.estimateCancellationFee(200.0, "ACCEPTED"));
+        assertEquals(50.0, estimator.estimateCancellationFee(900.0, "ACCEPTED"));
+        assertEquals(15.0, estimator.estimateCancellationFee(40.0, "ACCEPTED"));
     }
 }
