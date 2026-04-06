@@ -73,4 +73,12 @@ class RideControllerTest {
         assertEquals(200, cancelled.getStatusCode().value());
         assertEquals("CANCELLED", cancelled.getBody().getStatus());
     }
+
+    @Test
+    void estimatesFareWithinValidBounds() {
+        ResponseEntity<java.util.Map<String, Object>> ok = controller.estimateFare(5.0, 1.0);
+        assertEquals(200, ok.getStatusCode().value());
+        assertEquals(90.0, ok.getBody().get("estimatedFare"));
+        assertThrows(BadRequestException.class, () -> controller.estimateFare(-2.0, 1.0));
+    }
 }
