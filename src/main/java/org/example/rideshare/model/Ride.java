@@ -20,5 +20,7 @@ public class Ride {
     private String status; // REQUESTED, ACCEPTED, COMPLETED
     private Double distanceKm;
     private Double fareAmount;
+    private Integer rating;
+    private String feedback;
     private Date createdAt;
 }
