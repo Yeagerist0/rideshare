@@ -97,6 +97,27 @@ public class RideService {
         return rideRepository.save(ride);
     }
 
+    public Ride rateRide(String rideId, String username, Integer rating, String feedback) {
+        User caller = getUserByUsername(username);
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        if (!caller.getId().equals(ride.getUserId())) {
+            throw new BadRequestException("Only the rider can rate this ride");
+        }
+        if (!"COMPLETED".equals(ride.getStatus())) {
+            throw new BadRequestException("Only COMPLETED rides can be rated");
+        }
+        if (ride.getRating() != null) {
+            throw new BadRequestException("Ride has already been rated");
+        }
+        if (rating == null || rating < 1 || rating > 5) {
+            throw new BadRequestException("Rating must be between 1 and 5");
+        }
+        ride.setRating(rating);
+        ride.setFeedback(feedback == null ? null : feedback.trim());
+        return rideRepository.save(ride);
+    }
+
     public Ride cancelRide(String rideId, String username) {
         User caller = getUserByUsername(username);
         Ride ride = rideRepository.findById(rideId)
