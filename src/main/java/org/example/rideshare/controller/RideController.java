@@ -2,6 +2,7 @@ package org.example.rideshare.controller;
 
 import jakarta.validation.Valid;
 import org.example.rideshare.dto.CreateRideRequest;
+import org.example.rideshare.dto.RateRideRequest;
 import org.example.rideshare.exception.BadRequestException;
 import org.example.rideshare.model.Ride;
 import org.example.rideshare.service.RideService;
@@ -68,6 +69,12 @@ public class RideController {
     @PostMapping("/rides/{rideId}/complete")
     public ResponseEntity<Ride> completeRide(@PathVariable String rideId) {
         Ride ride = rideService.completeRide(rideId, getUsername());
+        return ResponseEntity.ok(ride);
+    }
+
+    @PostMapping("/rides/{rideId}/rate")
+    public ResponseEntity<Ride> rateRide(@PathVariable String rideId, @Valid @RequestBody RateRideRequest request) {
+        Ride ride = rideService.rateRide(rideId, getUsername(), request.getRating(), request.getFeedback());
         return ResponseEntity.ok(ride);
     }
 
