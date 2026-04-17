@@ -114,7 +114,8 @@ public class RideService {
             throw new BadRequestException("Rating must be between 1 and 5");
         }
         ride.setRating(rating);
-        ride.setFeedback(feedback == null ? null : feedback.trim());
+        String trimmed = feedback == null ? null : feedback.trim();
+        ride.setFeedback(trimmed != null && !trimmed.isEmpty() ? trimmed : null);
         return rideRepository.save(ride);
     }
 
