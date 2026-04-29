@@ -93,4 +93,23 @@ class RideServiceTest {
         Ride created = rideService.createRide(req, "alice");
         assertEquals(150.0, created.getFareAmount());
     }
+
+    @Test
+    void ratesCompletedRideOnceAndBlocksUnauthorizedOrIncomplete() {
+        User rider = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        User other = User.builder().id("u2").username("bob").role("ROLE_USER").build();
+        Ride completed = Ride.builder().id("r10").userId("u1").status("COMPLETED").build();
+        Ride requested = Ride.builder().id("r11").userId("u1").status("REQUESTED").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(rider));
+        when(userRepository.findByUsername("bob")).thenReturn(Optional.of(other));
+        when(rideRepository.findById("r10")).thenReturn(Optional.of(completed));
+        when(rideRepository.findById("r11")).thenReturn(Optional.of(requested));
+        when(rideRepository.save(any(Ride.class))).thenAnswer(inv -> inv.getArgument(0));
+        assertThrows(BadRequestException.class, () -> rideService.rateRide("r10", "bob", 5, "ok"));
+        assertThrows(BadRequestException.class, () -> rideService.rateRide("r11", "alice", 5, "ok"));
+        Ride rated = rideService.rateRide("r10", "alice", 5, " Smooth ride ");
+        assertEquals(5, rated.getRating());
+        assertEquals("Smooth ride", rated.getFeedback());
+        assertThrows(BadRequestException.class, () -> rideService.rateRide("r10", "alice", 4, "again"));
+    }
 }
