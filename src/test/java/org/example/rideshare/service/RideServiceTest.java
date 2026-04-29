@@ -111,5 +111,9 @@ class RideServiceTest {
         assertEquals(5, rated.getRating());
         assertEquals("Smooth ride", rated.getFeedback());
         assertThrows(BadRequestException.class, () -> rideService.rateRide("r10", "alice", 4, "again"));
+        Ride r2 = Ride.builder().id("r12").userId("u1").status("COMPLETED").build();
+        when(rideRepository.findById("r12")).thenReturn(Optional.of(r2));
+        assertThrows(BadRequestException.class, () -> rideService.rateRide("r12", "alice", 6, "too high"));
+        assertThrows(BadRequestException.class, () -> rideService.rateRide("r12", "alice", 0, "too low"));
     }
 }
