@@ -81,4 +81,21 @@ class RideControllerTest {
         assertEquals(90.0, ok.getBody().get("estimatedFare"));
         assertThrows(BadRequestException.class, () -> controller.estimateFare(-2.0, 1.0));
     }
+
+    @Test
+    void ratesCompletedRideViaController() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("alice", "pw", List.of()));
+        User alice = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        Ride done = Ride.builder().id("r20").userId("u1").status("COMPLETED").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(alice));
+        when(rideRepository.findById("r20")).thenReturn(Optional.of(done));
+        when(rideRepository.save(any(Ride.class))).thenAnswer(inv -> inv.getArgument(0));
+        org.example.rideshare.dto.RateRideRequest req = new org.example.rideshare.dto.RateRideRequest();
+        req.setRating(4);
+        req.setFeedback("Good");
+        ResponseEntity<Ride> resp = controller.rateRide("r20", req);
+        assertEquals(200, resp.getStatusCode().value());
+        assertEquals(4, resp.getBody().getRating());
+    }
 }
