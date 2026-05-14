@@ -115,5 +115,8 @@ class RideServiceTest {
         when(rideRepository.findById("r12")).thenReturn(Optional.of(r2));
         assertThrows(BadRequestException.class, () -> rideService.rateRide("r12", "alice", 6, "too high"));
         assertThrows(BadRequestException.class, () -> rideService.rateRide("r12", "alice", 0, "too low"));
+        User driver = User.builder().id("d1").username("driver1").role("ROLE_DRIVER").build();
+        when(userRepository.findByUsername("driver1")).thenReturn(Optional.of(driver));
+        assertThrows(BadRequestException.class, () -> rideService.rateRide("r12", "driver1", 5, "self"));
     }
 }
