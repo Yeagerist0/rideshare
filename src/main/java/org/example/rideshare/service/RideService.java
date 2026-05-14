@@ -83,6 +83,9 @@ public class RideService {
 
     public Ride completeRide(String rideId, String username) {
         User caller = getUserByUsername(username);
+        if (!"ROLE_USER".equals(caller.getRole())) {
+            throw new BadRequestException("Only riders can submit ratings");
+        }
         Ride ride = rideRepository.findById(rideId)
                 .orElseThrow(() -> new NotFoundException("Ride not found"));
         boolean isRider = caller.getId().equals(ride.getUserId());
