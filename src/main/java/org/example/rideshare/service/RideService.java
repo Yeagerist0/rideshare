@@ -59,6 +59,39 @@ public class RideService {
         return rideRepository.findByUserId(user.getId());
     }
 
+    public List<Ride> getDriverRides(String username) {
+        User driver = getUserByUsername(username);
+        if (!"ROLE_DRIVER".equals(driver.getRole())) {
+            throw new BadRequestException("Only drivers can query assigned rides");
+        }
+        return rideRepository.findByDriverId(driver.getId());
+    }
+
+    public org.example.rideshare.dto.DriverSummaryResponse getDriverSummary(String username) {
+        User driver = getUserByUsername(username);
+        if (!"ROLE_DRIVER".equals(driver.getRole())) {
+            throw new BadRequestException("Only drivers have earnings summaries");
+        }
+        List<Ride> completed = rideRepository.findByDriverIdAndStatus(driver.getId(), "COMPLETED");
+        double total = 0.0;
+        int ratedCount = 0;
+        double ratingSum = 0.0;
+        for (Ride r : completed) {
+            if (r.getFareAmount() != null) total += r.getFareAmount();
+            if (r.getRating() != null) {
+                ratedCount++;
+                ratingSum += r.getRating();
+            }
+        }
+        double avg = ratedCount == 0 ? 0.0 : Math.round((ratingSum / ratedCount) * 100.0) / 100.0;
+        return org.example.rideshare.dto.DriverSummaryResponse.builder()
+                .driverId(driver.getId())
+                .completedRides(completed.size())
+                .totalEarnings(Math.round(total * 100.0) / 100.0)
+                .averageRating(avg)
+                .build();
+    }
+
     public List<Ride> getPendingRides() {
         return rideRepository.findByStatus("REQUESTED");
     }
