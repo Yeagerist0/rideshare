@@ -54,6 +54,16 @@ public class RideController {
         return ResponseEntity.ok(rides);
     }
 
+    @GetMapping("/driver/rides")
+    public ResponseEntity<List<Ride>> getDriverRides() {
+        return ResponseEntity.ok(rideService.getDriverRides(getUsername()));
+    }
+
+    @GetMapping("/driver/earnings")
+    public ResponseEntity<org.example.rideshare.dto.DriverSummaryResponse> getDriverEarnings() {
+        return ResponseEntity.ok(rideService.getDriverSummary(getUsername()));
+    }
+
     @GetMapping("/driver/rides/requests")
     public ResponseEntity<List<Ride>> getPendingRides() {
         List<Ride> rides = rideService.getPendingRides();
