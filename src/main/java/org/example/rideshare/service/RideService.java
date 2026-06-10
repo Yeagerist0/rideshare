@@ -109,6 +109,9 @@ public class RideService {
         if (driver.getId().equals(ride.getUserId())) {
             throw new BadRequestException("Driver cannot accept their own ride");
         }
+        if (!rideRepository.findByDriverIdAndStatus(driver.getId(), "ACCEPTED").isEmpty()) {
+            throw new BadRequestException("Driver already has an active accepted ride");
+        }
         ride.setDriverId(driver.getId());
         ride.setStatus("ACCEPTED");
         return rideRepository.save(ride);
