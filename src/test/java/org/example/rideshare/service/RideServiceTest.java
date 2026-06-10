@@ -119,4 +119,20 @@ class RideServiceTest {
         when(userRepository.findByUsername("driver1")).thenReturn(Optional.of(driver));
         assertThrows(BadRequestException.class, () -> rideService.rateRide("r12", "driver1", 5, "self"));
     }
+
+    @Test
+    void computesDriverEarningsAndAverageRating() {
+        User driver = User.builder().id("d1").username("drv").role("ROLE_DRIVER").build();
+        when(userRepository.findByUsername("drv")).thenReturn(Optional.of(driver));
+        List<Ride> done = List.of(
+                Ride.builder().id("a").driverId("d1").status("COMPLETED").fareAmount(120.0).rating(5).build(),
+                Ride.builder().id("b").driverId("d1").status("COMPLETED").fareAmount(80.5).rating(4).build(),
+                Ride.builder().id("c").driverId("d1").status("COMPLETED").fareAmount(null).rating(null).build()
+        );
+        when(rideRepository.findByDriverIdAndStatus("d1", "COMPLETED")).thenReturn(done);
+        org.example.rideshare.dto.DriverSummaryResponse sum = rideService.getDriverSummary("drv");
+        assertEquals(3, sum.getCompletedRides());
+        assertEquals(200.5, sum.getTotalEarnings());
+        assertEquals(4.5, sum.getAverageRating());
+    }
 }
