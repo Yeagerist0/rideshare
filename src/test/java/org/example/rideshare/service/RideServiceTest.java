@@ -135,4 +135,15 @@ class RideServiceTest {
         assertEquals(200.5, sum.getTotalEarnings());
         assertEquals(4.5, sum.getAverageRating());
     }
+
+    @Test
+    void rejectsDriverAcceptingWhenAlreadyOnActiveRide() {
+        User driver = User.builder().id("d1").username("drv").role("ROLE_DRIVER").build();
+        Ride req = Ride.builder().id("r50").userId("u1").status("REQUESTED").build();
+        Ride active = Ride.builder().id("r49").userId("u2").driverId("d1").status("ACCEPTED").build();
+        when(userRepository.findByUsername("drv")).thenReturn(Optional.of(driver));
+        when(rideRepository.findById("r50")).thenReturn(Optional.of(req));
+        when(rideRepository.findByDriverIdAndStatus("d1", "ACCEPTED")).thenReturn(List.of(active));
+        assertThrows(BadRequestException.class, () -> rideService.acceptRide("r50", "drv"));
+    }
 }
