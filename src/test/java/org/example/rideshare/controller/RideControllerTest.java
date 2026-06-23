@@ -98,4 +98,17 @@ class RideControllerTest {
         assertEquals(200, resp.getStatusCode().value());
         assertEquals(4, resp.getBody().getRating());
     }
+
+    @Test
+    void returnsDriverRidesAndEarningsForDriverRole() {
+        SecurityContextHolder.getContext().setAuthentication(
+                new UsernamePasswordAuthenticationToken("drv", "pw", List.of()));
+        User drv = User.builder().id("d1").username("drv").role("ROLE_DRIVER").build();
+        Ride done = Ride.builder().id("r1").driverId("d1").status("COMPLETED").fareAmount(100.0).rating(5).build();
+        when(userRepository.findByUsername("drv")).thenReturn(Optional.of(drv));
+        when(rideRepository.findByDriverId("d1")).thenReturn(List.of(done));
+        when(rideRepository.findByDriverIdAndStatus("d1", "COMPLETED")).thenReturn(List.of(done));
+        assertEquals(1, controller.getDriverRides().getBody().size());
+        assertEquals(100.0, controller.getDriverEarnings().getBody().getTotalEarnings());
+    }
 }
