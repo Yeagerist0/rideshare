@@ -146,5 +146,9 @@ class RideServiceTest {
         when(rideRepository.findById("r50")).thenReturn(Optional.of(req));
         when(rideRepository.findByDriverIdAndStatus("d1", "ACCEPTED")).thenReturn(List.of(active));
         assertThrows(BadRequestException.class, () -> rideService.acceptRide("r50", "drv"));
+        User rider = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(rider));
+        assertThrows(BadRequestException.class, () -> rideService.getDriverRides("alice"));
+        assertThrows(BadRequestException.class, () -> rideService.getDriverSummary("alice"));
     }
 }
