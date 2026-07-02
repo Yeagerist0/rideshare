@@ -54,6 +54,18 @@ public class RideService {
         return rideRepository.save(ride);
     }
 
+    public Ride getRideById(String rideId, String username) {
+        User caller = getUserByUsername(username);
+        Ride ride = rideRepository.findById(rideId)
+                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        boolean isParticipant = caller.getId().equals(ride.getUserId())
+                || (ride.getDriverId() != null && caller.getId().equals(ride.getDriverId()));
+        if (!isParticipant) {
+            throw new BadRequestException("Not authorized to view this ride");
+        }
+        return ride;
+    }
+
     public List<Ride> getUserRides(String username) {
         User user = getUserByUsername(username);
         return rideRepository.findByUserId(user.getId());
