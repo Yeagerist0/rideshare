@@ -67,8 +67,19 @@ public class RideService {
     }
 
     public List<Ride> getUserRides(String username) {
+        return getUserRides(username, null);
+    }
+
+    public List<Ride> getUserRides(String username, String status) {
         User user = getUserByUsername(username);
-        return rideRepository.findByUserId(user.getId());
+        if (status == null || status.isBlank()) {
+            return rideRepository.findByUserId(user.getId());
+        }
+        String norm = status.trim().toUpperCase();
+        if (!List.of("REQUESTED", "ACCEPTED", "COMPLETED", "CANCELLED").contains(norm)) {
+            throw new BadRequestException("Invalid ride status filter: " + status);
+        }
+        return rideRepository.findByUserIdAndStatus(user.getId(), norm);
     }
 
     public List<Ride> getDriverRides(String username) {
