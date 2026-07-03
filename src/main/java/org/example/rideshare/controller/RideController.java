@@ -48,9 +48,14 @@ public class RideController {
         return ResponseEntity.status(201).body(ride);
     }
 
+    @GetMapping("/rides/{rideId}")
+    public ResponseEntity<Ride> getRideById(@PathVariable String rideId) {
+        return ResponseEntity.ok(rideService.getRideById(rideId, getUsername()));
+    }
+
     @GetMapping("/user/rides")
-    public ResponseEntity<List<Ride>> getUserRides() {
-        List<Ride> rides = rideService.getUserRides(getUsername());
+    public ResponseEntity<List<Ride>> getUserRides(@RequestParam(required = false) String status) {
+        List<Ride> rides = rideService.getUserRides(getUsername(), status);
         return ResponseEntity.ok(rides);
     }
 
