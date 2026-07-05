@@ -54,6 +54,14 @@ public class RideService {
         return rideRepository.save(ride);
     }
 
+    private Ride findRideOrThrow(String rideId) {
+        if (rideId == null || rideId.isBlank()) {
+            throw new BadRequestException("rideId must not be blank");
+        }
+        return rideRepository.findById(rideId.trim())
+                .orElseThrow(() -> new NotFoundException("Ride not found"));
+    }
+
     public Ride getRideById(String rideId, String username) {
         User caller = getUserByUsername(username);
         Ride ride = rideRepository.findById(rideId)
