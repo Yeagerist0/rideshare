@@ -64,8 +64,7 @@ public class RideService {
 
     public Ride getRideById(String rideId, String username) {
         User caller = getUserByUsername(username);
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        Ride ride = findRideOrThrow(rideId);
         boolean isParticipant = caller.getId().equals(ride.getUserId())
                 || (ride.getDriverId() != null && caller.getId().equals(ride.getDriverId()));
         if (!isParticipant) {
@@ -132,8 +131,7 @@ public class RideService {
         if (!"ROLE_DRIVER".equals(driver.getRole())) {
             throw new BadRequestException("Only drivers can accept rides");
         }
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        Ride ride = findRideOrThrow(rideId);
         if (!"REQUESTED".equals(ride.getStatus())) {
             throw new BadRequestException("Ride is not in REQUESTED status");
         }
@@ -153,8 +151,7 @@ public class RideService {
         if (!"ROLE_USER".equals(caller.getRole())) {
             throw new BadRequestException("Only riders can submit ratings");
         }
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        Ride ride = findRideOrThrow(rideId);
         boolean isRider = caller.getId().equals(ride.getUserId());
         boolean isDriver = caller.getId().equals(ride.getDriverId());
         if (!isRider && !isDriver) {
@@ -169,8 +166,7 @@ public class RideService {
 
     public Ride rateRide(String rideId, String username, Integer rating, String feedback) {
         User caller = getUserByUsername(username);
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        Ride ride = findRideOrThrow(rideId);
         if (!caller.getId().equals(ride.getUserId())) {
             throw new BadRequestException("Only the rider can rate this ride");
         }
@@ -191,8 +187,7 @@ public class RideService {
 
     public Ride cancelRide(String rideId, String username) {
         User caller = getUserByUsername(username);
-        Ride ride = rideRepository.findById(rideId)
-                .orElseThrow(() -> new NotFoundException("Ride not found"));
+        Ride ride = findRideOrThrow(rideId);
         if (!caller.getId().equals(ride.getUserId())) {
             throw new BadRequestException("Only the requesting rider can cancel this ride");
         }
