@@ -151,4 +151,21 @@ class RideServiceTest {
         assertThrows(BadRequestException.class, () -> rideService.getDriverRides("alice"));
         assertThrows(BadRequestException.class, () -> rideService.getDriverSummary("alice"));
     }
+
+    @Test
+    void blocksCrossUserIdorOnGetRideByIdAndValidatesStatusFilter() {
+        User alice = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        User drv = User.builder().id("d1").username("drv").role("ROLE_DRIVER").build();
+        User eve = User.builder().id("u9").username("eve").role("ROLE_USER").build();
+        Ride ride = Ride.builder().id("r7").userId("u1").driverId("d1").status("ACCEPTED").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(alice));
+        when(userRepository.findByUsername("drv")).thenReturn(Optional.of(drv));
+        when(userRepository.findByUsername("eve")).thenReturn(Optional.of(eve));
+        when(rideRepository.findById("r7")).thenReturn(Optional.of(ride));
+        assertEquals("r7", rideService.getRideById("r7", "alice").getId());
+        assertEquals("r7", rideService.getRideById("r7", "drv").getId());
+        assertThrows(BadRequestException.class, () -> rideService.getRideById("r7", "eve"));
+        assertThrows(BadRequestException.class, () -> rideService.getRideById("  ", "alice"));
+        assertThrows(BadRequestException.class, () -> rideService.getUserRides("alice", "UNKNOWN"));
+    }
 }
