@@ -167,5 +167,7 @@ class RideServiceTest {
         assertThrows(BadRequestException.class, () -> rideService.getRideById("r7", "eve"));
         assertThrows(BadRequestException.class, () -> rideService.getRideById("  ", "alice"));
         assertThrows(BadRequestException.class, () -> rideService.getUserRides("alice", "UNKNOWN"));
+        when(rideRepository.findByUserIdAndStatus("u1", "ACCEPTED")).thenReturn(List.of(ride));
+        assertEquals(1, rideService.getUserRides("alice", "accepted").size());
     }
 }
