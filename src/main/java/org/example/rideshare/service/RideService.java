@@ -66,7 +66,8 @@ public class RideService {
         User caller = getUserByUsername(username);
         Ride ride = findRideOrThrow(rideId);
         boolean isParticipant = caller.getId().equals(ride.getUserId())
-                || (ride.getDriverId() != null && caller.getId().equals(ride.getDriverId()));
+                || (ride.getDriverId() != null && caller.getId().equals(ride.getDriverId()))
+                || ("ROLE_DRIVER".equals(caller.getRole()) && "REQUESTED".equals(ride.getStatus()));
         if (!isParticipant) {
             throw new BadRequestException("Not authorized to view this ride");
         }
