@@ -22,5 +22,9 @@ public class Ride {
     private Double fareAmount;
     private Integer rating;
     private String feedback;
+    private Double cancellationFee;
+    private Date acceptedAt;
+    private Date completedAt;
+    private Date cancelledAt;
     private Date createdAt;
 }
