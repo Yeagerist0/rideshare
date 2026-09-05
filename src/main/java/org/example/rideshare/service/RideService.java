@@ -144,6 +144,7 @@ public class RideService {
         }
         ride.setDriverId(driver.getId());
         ride.setStatus("ACCEPTED");
+        ride.setAcceptedAt(new Date());
         return rideRepository.save(ride);
     }
 
@@ -162,6 +163,7 @@ public class RideService {
             throw new BadRequestException("Ride is not in ACCEPTED status");
         }
         ride.setStatus("COMPLETED");
+        ride.setCompletedAt(new Date());
         return rideRepository.save(ride);
     }
 
