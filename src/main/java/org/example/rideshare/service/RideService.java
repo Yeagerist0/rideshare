@@ -194,10 +194,15 @@ public class RideService {
         if (!caller.getId().equals(ride.getUserId())) {
             throw new BadRequestException("Only the requesting rider can cancel this ride");
         }
-        if (!"REQUESTED".equals(ride.getStatus())) {
-            throw new BadRequestException("Only REQUESTED rides can be cancelled");
+        if (!"REQUESTED".equals(ride.getStatus()) && !"ACCEPTED".equals(ride.getStatus())) {
+            throw new BadRequestException("Cannot cancel ride in status: " + ride.getStatus());
         }
+        double fee = "ACCEPTED".equals(ride.getStatus()) && ride.getFareAmount() != null
+                ? fareEstimator.estimateCancellationFee(ride.getFareAmount(), "ACCEPTED")
+                : 0.0;
+        ride.setCancellationFee(fee);
         ride.setStatus("CANCELLED");
+        ride.setCancelledAt(new Date());
         return rideRepository.save(ride);
     }
 }
