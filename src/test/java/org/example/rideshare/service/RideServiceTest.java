@@ -67,19 +67,25 @@ class RideServiceTest {
         User rider = User.builder().id("u1").username("alice").role("ROLE_USER").build();
         User other = User.builder().id("u2").username("bob").role("ROLE_USER").build();
         Ride requested = Ride.builder().id("r2").userId("u1").status("REQUESTED").build();
-        Ride accepted = Ride.builder().id("r3").userId("u1").status("ACCEPTED").build();
+        Ride accepted = Ride.builder().id("r3").userId("u1").status("ACCEPTED").fareAmount(200.0).build();
+        Ride completed = Ride.builder().id("r4").userId("u1").status("COMPLETED").build();
 
         when(userRepository.findByUsername("alice")).thenReturn(Optional.of(rider));
         when(userRepository.findByUsername("bob")).thenReturn(Optional.of(other));
         when(rideRepository.findById("r2")).thenReturn(Optional.of(requested));
         when(rideRepository.findById("r3")).thenReturn(Optional.of(accepted));
+        when(rideRepository.findById("r4")).thenReturn(Optional.of(completed));
         when(rideRepository.save(any(Ride.class))).thenAnswer(inv -> inv.getArgument(0));
 
         assertThrows(BadRequestException.class, () -> rideService.cancelRide("r2", "bob"));
-        assertThrows(BadRequestException.class, () -> rideService.cancelRide("r3", "alice"));
+        assertThrows(BadRequestException.class, () -> rideService.cancelRide("r4", "alice"));
+
+        Ride cancelledAccepted = rideService.cancelRide("r3", "alice");
+        assertEquals(40.0, cancelledAccepted.getCancellationFee());
 
         Ride cancelled = rideService.cancelRide("r2", "alice");
         assertEquals("CANCELLED", cancelled.getStatus());
+        assertEquals(0.0, cancelled.getCancellationFee());
     }
 
     @Test
