@@ -60,6 +60,7 @@ class RideServiceTest {
 
         Ride completed = rideService.completeRide("r1", "alice");
         assertEquals("COMPLETED", completed.getStatus());
+        org.junit.jupiter.api.Assertions.assertNotNull(completed.getCompletedAt());
     }
 
     @Test
