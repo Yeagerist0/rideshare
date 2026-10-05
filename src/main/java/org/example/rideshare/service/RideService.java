@@ -39,6 +39,9 @@ public class RideService {
         if (pickup.equalsIgnoreCase(drop)) {
             throw new BadRequestException("Pickup and drop locations must differ");
         }
+        if (rideRepository.findByUserIdAndStatus(user.getId(), "REQUESTED").size() >= 3) {
+            throw new BadRequestException("Maximum 3 concurrent requested rides allowed");
+        }
         Double dist = request.getDistanceKm();
         Double fare = dist != null ? fareEstimator.estimateFare(dist) : null;
         Ride ride = Ride.builder()
