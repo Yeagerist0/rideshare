@@ -177,4 +177,15 @@ class RideServiceTest {
         when(rideRepository.findByUserIdAndStatus("u1", "ACCEPTED")).thenReturn(List.of(ride));
         assertEquals(1, rideService.getUserRides("alice", "accepted").size());
     }
+
+    @Test
+    void rejectsCreatingFourthConcurrentRequestedRide() {
+        User alice = User.builder().id("u1").username("alice").role("ROLE_USER").build();
+        when(userRepository.findByUsername("alice")).thenReturn(Optional.of(alice));
+        when(rideRepository.findByUserIdAndStatus("u1", "REQUESTED")).thenReturn(List.of(new Ride(), new Ride(), new Ride()));
+        CreateRideRequest req = new CreateRideRequest();
+        req.setPickupLocation("X");
+        req.setDropLocation("Y");
+        assertThrows(BadRequestException.class, () -> rideService.createRide(req, "alice"));
+    }
 }
