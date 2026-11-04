@@ -65,4 +65,13 @@ public class JwtUtil {
     private boolean isTokenExpired(String token) {
         return extractClaims(token).getExpiration().before(new Date());
     }
+
+    public String extractUsernameSafe(String token) {
+        try {
+            if (token == null || token.isBlank() || isTokenExpired(token)) return null;
+            return extractUsername(token);
+        } catch (Exception ex) {
+            return null;
+        }
+    }
 }
