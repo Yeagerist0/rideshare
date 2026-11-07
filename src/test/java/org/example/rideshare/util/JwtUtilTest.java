@@ -42,4 +42,12 @@ class JwtUtilTest {
         assertFalse(jwtUtil.isTokenValid(null, user));
         assertFalse(jwtUtil.isTokenValid(expired, null));
     }
+
+    @Test
+    void extractUsernameSafeHandlesValidAndTamperedTokens() {
+        String tok = jwtUtil.generateToken("alice", "ROLE_USER");
+        assertEquals("alice", jwtUtil.extractUsernameSafe(tok));
+        assertNull(jwtUtil.extractUsernameSafe(tok + "tamper"));
+        assertNull(jwtUtil.extractUsernameSafe("  "));
+    }
 }
