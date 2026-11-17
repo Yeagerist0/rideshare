@@ -34,4 +34,16 @@ public class AuthController {
         String token = authService.login(request);
         return ResponseEntity.ok(new AuthResponse(token));
     }
+
+    @GetMapping("/me")
+    public ResponseEntity<Map<String, Object>> currentUser(
+            org.springframework.security.core.Authentication auth) {
+        if (auth == null || !auth.isAuthenticated()) {
+            return ResponseEntity.status(401).build();
+        }
+        return ResponseEntity.ok(Map.of(
+                "username", auth.getName(),
+                "authorities", auth.getAuthorities().stream().map(Object::toString).toList()
+        ));
+    }
 }
