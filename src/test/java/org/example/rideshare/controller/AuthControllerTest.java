@@ -59,4 +59,14 @@ class AuthControllerTest {
         assertEquals(200, loginResp.getStatusCode().value());
         assertEquals("alice", jwtUtil.extractUsername(loginResp.getBody().getToken()));
     }
+
+    @Test
+    void currentUserRequiresAuthentication() {
+        AuthController controller = new AuthController();
+        assertEquals(401, controller.currentUser(null).getStatusCode().value());
+        var auth = new org.springframework.security.authentication.UsernamePasswordAuthenticationToken("alice", "pw", java.util.List.of());
+        var ok = controller.currentUser(auth);
+        assertEquals(200, ok.getStatusCode().value());
+        assertEquals("alice", ok.getBody().get("username"));
+    }
 }
