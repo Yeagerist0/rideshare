@@ -43,3 +43,10 @@ A minimal ride sharing backend built with Spring Boot 3, MongoDB, JWT authentica
 - Global Exception Handling
 
 ---
+
+## Additional Endpoints
+- `GET /api/v1/rides/estimate?distanceKm=10&surge=1.2`
+- `GET /api/v1/rides/{rideId}` (participant-authorized)
+- `POST /api/v1/rides/{rideId}/rate`
+- `GET /api/v1/driver/rides` & `GET /api/v1/driver/earnings`
+- `GET /api/auth/me`
